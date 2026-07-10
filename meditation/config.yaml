@@ -1,0 +1,30 @@
+name: Meditation
+version: "1.0.0"
+slug: meditation
+description: >-
+  Private, local-first guided meditation, breathing exercises, relaxing sounds,
+  session history, and Home Assistant activity sensors.
+url: https://github.com/resace3/home-assistant-meditation-addon
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+stage: experimental
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:meditation
+panel_title: Meditation
+panel_admin: false
+watchdog: http://[HOST]:[PORT:8099]/api/v1/health
+homeassistant_api: true
+backup: cold
+options: {}
+schema: false
+environment:
+  MEDITATION_VERSION: "1.0.0"
+  MEDITATION_FRONTEND_VERSION: "1.0.0"
+  MEDITATION_DATA_DIR: /data
+  MEDITATION_ALLOW_DIRECT: "false"
+  PYTHONUNBUFFERED: "1"

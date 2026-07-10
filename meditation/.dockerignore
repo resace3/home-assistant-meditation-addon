@@ -1,0 +1,14 @@
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/*.tsbuildinfo
+
+app/**/__pycache__/
+app/**/*.py[cod]
+app/.pytest_cache/
+
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db
