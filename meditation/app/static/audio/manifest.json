@@ -1,0 +1,120 @@
+{
+  "format": "PCM signed 16-bit little-endian mono WAV",
+  "provenance_notice": "Guidance speech and original mathematical ambience have separate license terms; see LICENSE.md and PIPER-CORI-NOTICE.md.",
+  "redistribution_allowed": true,
+  "assets": [
+    {
+      "path": "guidance/calm_relax.wav",
+      "kind": "spoken_guidance",
+      "duration_seconds": 39.276553,
+      "sample_rate_hz": 22050,
+      "word_count": 99,
+      "delivered_wpm": 151.2,
+      "script": "scripts/guidance/calm_relax.txt",
+      "script_sha256": "6dc9d3458e365bf53f61ab551afa3bde5344febc2434029389d6a408509878d4",
+      "voice_model": "Piper en_GB-cori-medium",
+      "license": "MIT with bundled provenance notice",
+      "sha256": "a0787a8b5a781fb666d850a22d960314c5b53e7fca26314da74773f4047e1060"
+    },
+    {
+      "path": "guidance/deep_sleep.wav",
+      "kind": "spoken_guidance",
+      "duration_seconds": 40.658141,
+      "sample_rate_hz": 22050,
+      "word_count": 104,
+      "delivered_wpm": 153.5,
+      "script": "scripts/guidance/deep_sleep.txt",
+      "script_sha256": "a6a8639b51586cc96e7746a33144bd3adcddd19bbaad0a36b3628e0d53222e3b",
+      "voice_model": "Piper en_GB-cori-medium",
+      "license": "MIT with bundled provenance notice",
+      "sha256": "0028098fc6ba24479eafb6bf1cd2864310d087e49e264fefd072e3da51262a75"
+    },
+    {
+      "path": "guidance/focus_clarity.wav",
+      "kind": "spoken_guidance",
+      "duration_seconds": 41.644989,
+      "sample_rate_hz": 22050,
+      "word_count": 106,
+      "delivered_wpm": 152.7,
+      "script": "scripts/guidance/focus_clarity.txt",
+      "script_sha256": "b67f93ce3ed093321b06c495910216654e8e98d3670354f1b53963710fc6fb0c",
+      "voice_model": "Piper en_GB-cori-medium",
+      "license": "MIT with bundled provenance notice",
+      "sha256": "caea294998109e0a3a641baf919bb76413641c93ff5165c4365ba602e2cef1f7"
+    },
+    {
+      "path": "guidance/stress_relief.wav",
+      "kind": "spoken_guidance",
+      "duration_seconds": 42.388027,
+      "sample_rate_hz": 22050,
+      "word_count": 107,
+      "delivered_wpm": 151.5,
+      "script": "scripts/guidance/stress_relief.txt",
+      "script_sha256": "d791e19c67786d9bf2e76cc1200e2623a2d77b3c6bd6b362c01ec329eb73fb10",
+      "voice_model": "Piper en_GB-cori-medium",
+      "license": "MIT with bundled provenance notice",
+      "sha256": "1863bd7bcfedaf89da3ce58958aa70aa631a7b6cebf1ce961c8458e3ebf15338"
+    },
+    {
+      "path": "guidance/body_scan.wav",
+      "kind": "spoken_guidance",
+      "duration_seconds": 43.003356,
+      "sample_rate_hz": 22050,
+      "word_count": 106,
+      "delivered_wpm": 147.9,
+      "script": "scripts/guidance/body_scan.txt",
+      "script_sha256": "4d1992de5caf1ea8eaf71b34d1ef6a4ad1c46ca219080b02cacb1b5dbe07c7fb",
+      "voice_model": "Piper en_GB-cori-medium",
+      "license": "MIT with bundled provenance notice",
+      "sha256": "b6e0effffff47516d2fe19dde43a0aa5a5fc05a6f83cea1f869d08fde666a680"
+    },
+    {
+      "path": "ambient/gentle_rain.wav",
+      "kind": "seamless_ambient_loop",
+      "duration_seconds": 8.0,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "6984f1f7d065eef806f8f71838fa833922ec1552d419203a7d4f0a39053eff81"
+    },
+    {
+      "path": "ambient/ocean_waves.wav",
+      "kind": "seamless_ambient_loop",
+      "duration_seconds": 8.0,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "f68a93019739705b2a4945a8009232c5bf7b84744a287cb028443399b48e75fc"
+    },
+    {
+      "path": "ambient/night_ambience.wav",
+      "kind": "seamless_ambient_loop",
+      "duration_seconds": 8.0,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "ef478229496f67dc5a1af89a0b47dfbc3f32e972414f8bb299aeb9203e7bc08d"
+    },
+    {
+      "path": "ambient/forest.wav",
+      "kind": "seamless_ambient_loop",
+      "duration_seconds": 8.0,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "b9a8453118db9553ab43bc36139ecc9cf8a1c18ca0d497179ec0e9f1d91fbd47"
+    },
+    {
+      "path": "ambient/soft_brown_noise.wav",
+      "kind": "seamless_ambient_loop",
+      "duration_seconds": 8.0,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "8662ec64eebe59b709424a83089dee0348c52707f96c5d240b86eee698582d51"
+    },
+    {
+      "path": "chime.wav",
+      "kind": "end_chime",
+      "duration_seconds": 3.5,
+      "sample_rate_hz": 16000,
+      "license": "CC0-1.0",
+      "sha256": "81b20ea23f1d21a4d3001c0131d884de09ef67c8c594d7906a5e1ff870ec09a7"
+    }
+  ]
+}
