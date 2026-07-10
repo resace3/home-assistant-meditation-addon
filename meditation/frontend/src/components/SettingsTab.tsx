@@ -232,25 +232,36 @@ export function SettingsTab({
   return (
     <div className="settings-view">
       <div className="page-intro page-intro--sticky-action">
-        <div><span className="eyebrow">Preferences</span><h2>Settings</h2><p>Saved to <code>/data/meditation.db</code> and retained through add-on restarts.</p></div>
-        <button className="button button--primary save-button" disabled={!isDirty || saving || errors.length > 0} onClick={() => void save()} type="button">
+        <div><h1>Settings</h1><p>Simple defaults for your next session.</p></div>
+        {isDirty ? <button className="button button--quiet save-button" disabled={saving || errors.length > 0} onClick={() => void save()} type="button">
           {saving ? <><Spinner label="Saving settings" />Saving…</> : <><Icon name="save" />Save settings</>}
-        </button>
+        </button> : <span className="saved-status"><Icon name="check" />Saved</span>}
       </div>
 
       {error && <InlineError>{error}</InlineError>}
       {errors.length > 0 && <div className="validation-summary" role="alert"><Icon name="alert" /><div><strong>Review these values</strong><ul>{errors.map((item) => <li key={item}>{item}</li>)}</ul></div></div>}
 
       <div className="settings-grid">
-        <Section description="Choose how new meditation sessions begin." id="settings-general" title="General">
+        <Section description="The essentials for starting a meditation." id="settings-general" title="General">
+          <FormRow hint="Duration used for new sessions" htmlFor="default-duration" icon="clock" label="Default session duration">
+            <select id="default-duration" onChange={(event) => updateNumber('default_duration_sec', event.target.value)} value={draft.default_duration_sec}>
+              {[180, 300, 600, 900, 1200].map((seconds) => <option key={seconds} value={seconds}>{seconds / 60} min</option>)}
+            </select>
+          </FormRow>
+          <FormRow hint="Relaxing loop used for new sessions" htmlFor="default-sound" icon="music" label="Default background sound">
+            <select id="default-sound" onChange={(event) => update('default_sound_id', Number(event.target.value) || null)} value={draft.default_sound_id ?? 0}><option value="0">None</option>{sounds.filter((sound) => sound.slug !== 'night-ambience').map((sound) => <option key={sound.id} value={sound.id}>{sound.name}</option>)}</select>
+          </FormRow>
+          <FormRow hint="Show the breathing circle during sessions" icon="breath" label="Breathing guide"><Switch checked={draft.breathing_animation_enabled} label="Show breathing guide" onChange={(value) => update('breathing_animation_enabled', value)} /></FormRow>
+          <FormRow hint="Offer to continue a safe paused session" icon="history" label="Resume interrupted session"><Switch checked={draft.auto_resume_interrupted} label="Resume interrupted session" onChange={(value) => update('auto_resume_interrupted', value)} /></FormRow>
+        </Section>
+
+        <details className="advanced-settings">
+          <summary>Advanced</summary>
+          <div className="advanced-settings__body">
+        <Section description="Optional session behavior retained for compatibility." id="settings-session-advanced" title="Session behavior">
           <FormRow hint="Used when remember-last is turned off" htmlFor="default-meditation" icon="lotus" label="Default meditation">
             <select id="default-meditation" onChange={(event) => update('default_meditation_id', Number(event.target.value))} value={draft.default_meditation_id ?? ''}>
               {meditations.map((meditation) => <option key={meditation.id} value={meditation.id}>{meditation.name}</option>)}
-            </select>
-          </FormRow>
-          <FormRow hint="Duration used for new sessions" htmlFor="default-duration" icon="clock" label="Default session duration">
-            <select id="default-duration" onChange={(event) => updateNumber('default_duration_sec', event.target.value)} value={draft.default_duration_sec}>
-              {[300, 600, 900, 1200, 1800, 2700, 3600].map((seconds) => <option key={seconds} value={seconds}>{seconds / 60} min</option>)}
             </select>
           </FormRow>
           <FormRow hint="Play a soft local tone when meditation ends" icon="music" label="End-of-session chime">
@@ -260,11 +271,9 @@ export function SettingsTab({
             <div className="range-with-action"><input disabled={!draft.end_chime_enabled} id="chime-volume" max="1" min="0" onChange={(event) => updateNumber('chime_volume', event.target.value)} step="0.05" type="range" value={draft.chime_volume} /><button className="button button--mini" disabled={!draft.end_chime_enabled} onClick={() => { if (!previewTone(draft.chime_volume)) notify('Chime preview is unavailable in this browser.', 'error'); }} type="button">Preview</button></div>
           </FormRow>
           <FormRow hint="Open the last meditation you selected" icon="refresh" label="Remember last meditation"><Switch checked={draft.remember_last_meditation} label="Remember last meditation" onChange={(value) => update('remember_last_meditation', value)} /></FormRow>
-          <FormRow hint="Restore a safe paused session after refresh" icon="history" label="Resume interrupted sessions"><Switch checked={draft.auto_resume_interrupted} label="Automatically resume interrupted session" onChange={(value) => update('auto_resume_interrupted', value)} /></FormRow>
         </Section>
 
         <Section description="Set the rhythm used by the tappable breathing circle and Space shortcut." id="settings-breathing" title="Breathing (press Space)">
-          <FormRow hint="Show and operate the breathing guide" icon="breath" label="Breathing animation"><Switch checked={draft.breathing_animation_enabled} label="Breathing animation" onChange={(value) => update('breathing_animation_enabled', value)} /></FormRow>
           <div className="duration-grid">
             {([
               ['inhale_sec', 'Inhale', 1],
@@ -284,9 +293,6 @@ export function SettingsTab({
         </Section>
 
         <Section description="Balance two separate browser-native audio players." id="settings-sounds" title="Sounds">
-          <FormRow hint="Relaxing loop used for new sessions" htmlFor="default-sound" icon="music" label="Default relaxing sound">
-            <select id="default-sound" onChange={(event) => { update('default_sound_id', Number(event.target.value)); if (previewing) void togglePreview(); }} value={draft.default_sound_id ?? ''}>{sounds.map((sound) => <option key={sound.id} value={sound.id}>{sound.name}</option>)}</select>
-          </FormRow>
           <FormRow hint={`${Math.round(draft.sound_volume * 100)}%`} htmlFor="background-volume-setting" icon="volume" label="Background sound volume"><input id="background-volume-setting" max="1" min="0" onChange={(event) => updateNumber('sound_volume', event.target.value)} step="0.01" type="range" value={draft.sound_volume} /></FormRow>
           <FormRow hint={`${Math.round(draft.voice_volume * 100)}%`} htmlFor="voice-volume-setting" icon="voice" label="Voice volume"><input id="voice-volume-setting" max="1" min="0" onChange={(event) => updateNumber('voice_volume', event.target.value)} step="0.01" type="range" value={draft.voice_volume} /></FormRow>
           <FormRow hint="Reuse the last background sound" icon="refresh" label="Remember last sound"><Switch checked={draft.remember_last_sound} label="Remember last sound" onChange={(value) => update('remember_last_sound', value)} /></FormRow>
@@ -327,6 +333,8 @@ export function SettingsTab({
           <dl className="diagnostics-list diagnostics-list--compact"><div><dt>Add-on version</dt><dd>{diagnostics?.addon_version ?? 'Unavailable'}</dd></div><div><dt>Schema version</dt><dd>{diagnostics?.schema_version ?? 'Unavailable'}</dd></div><div><dt>Architecture</dt><dd>{diagnostics?.architecture ?? 'Unavailable'}</dd></div></dl>
           <div className="section-footer"><a className="button button--quiet" download href={api.diagnosticsUrl}><Icon name="download" />Download safe diagnostics</a><button className="button button--quiet" onClick={() => void loadDiagnostics()} type="button"><Icon name="refresh" />Refresh status</button></div>
         </Section>
+          </div>
+        </details>
       </div>
 
       <Dialog actions={<><button className="button button--quiet" disabled={destructiveBusy} onClick={() => setClearDialog(false)} type="button">Cancel</button><button className="button button--danger" disabled={destructiveBusy} onClick={() => void clearHistory()} type="button">{destructiveBusy ? <><Spinner label="Clearing history" />Clearing…</> : 'Clear history'}</button></>} danger description="This removes every meditation session from normal history and statistics. Your settings and bundled audio remain. Export your data first if you may need it later." onClose={() => !destructiveBusy && setClearDialog(false)} open={clearDialog} title="Clear all meditation history?" />

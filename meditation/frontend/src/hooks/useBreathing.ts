@@ -71,7 +71,7 @@ export function useBreathing(durations: Durations, enabled: boolean, onPhaseChan
         onPhaseChangeRef.current?.(next.phase);
         return Math.max(1, next.durationMs - overshoot);
       });
-    }, 100);
+    }, 250);
     return () => window.clearInterval(timer);
   }, [active, enabled, first, index, phases]);
 

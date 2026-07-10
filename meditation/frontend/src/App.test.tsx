@@ -38,7 +38,7 @@ describe('application navigation and data views', () => {
     const historyTab = screen.getByRole('tab', { name: 'History' });
     await user.click(historyTab);
     expect(historyTab).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('heading', { name: 'Meditation history' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'History' })).toBeVisible();
 
     fireEvent.keyDown(historyTab, { key: 'ArrowRight' });
     const settingsTab = screen.getByRole('tab', { name: 'Settings' });
@@ -57,7 +57,7 @@ describe('application navigation and data views', () => {
     render(<App />);
     await screen.findByLabelText('Meditation player');
     await user.click(screen.getByRole('tab', { name: 'History' }));
-    expect(await screen.findByRole('heading', { name: 'Your history starts here' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'No meditation sessions yet.' })).toBeVisible();
     expect(screen.getByRole('link', { name: /CSV/ })).toHaveAttribute('href', 'api/v1/export.csv');
   });
 
@@ -67,6 +67,7 @@ describe('application navigation and data views', () => {
     render(<App />);
     await screen.findByLabelText('Meditation player');
     await user.click(screen.getByRole('tab', { name: 'Settings' }));
+    await user.click(screen.getByText('Advanced'));
     const switchControl = await screen.findByRole('switch', { name: 'End-of-session chime' });
     await user.click(switchControl);
     await user.click(screen.getByRole('button', { name: 'Save settings' }));
@@ -87,6 +88,7 @@ describe('application navigation and data views', () => {
     render(<App />);
     await screen.findByLabelText('Meditation player');
     await user.click(screen.getByRole('tab', { name: 'Settings' }));
+    await user.click(screen.getByText('Advanced'));
     const dataHeading = await screen.findByRole('heading', { name: 'Data & privacy' });
     const dataSection = dataHeading.closest('section');
     expect(dataSection).not.toBeNull();
@@ -114,6 +116,7 @@ describe('application navigation and data views', () => {
     render(<App />);
     await screen.findByLabelText('Meditation player');
     await user.click(screen.getByRole('tab', { name: 'Settings' }));
+    await user.click(screen.getByText('Advanced'));
     await user.click(screen.getByRole('button', { name: 'Permanently erase history' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Permanently erase all history?' });

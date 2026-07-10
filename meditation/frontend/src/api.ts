@@ -338,6 +338,7 @@ export const api = {
     const value = unwrap<any>(await request('stats'));
     return {
       sessions_this_week: numberValue(value.sessions_this_week),
+      total_minutes_this_week: numberValue(value.total_minutes_this_week),
       sessions_this_month: numberValue(value.sessions_this_month),
       total_meditation_sec: numberValue(value.total_meditation_sec ?? value.total_listened_sec ?? value.total_duration_sec),
       total_minutes_today: numberValue(value.total_minutes_today),

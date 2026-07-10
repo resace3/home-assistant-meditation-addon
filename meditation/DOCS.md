@@ -4,17 +4,16 @@
 
 Open the App through Home Assistant Ingress. The three tabs are:
 
-- **Meditate** — choose a meditation and ambience, start/pause/seek/stop audio,
-  and use the breathing guide.
-- **History** — inspect actual listening time, status, summaries, charts,
-  details, filters, and exports.
-- **Settings** — configure session, breathing, sound, retention/privacy, and
-  Home Assistant publishing behavior.
+- **Meditate** — choose a practice, duration, and optional sound, then use the
+  single Play/Pause control and synchronized breathing guide.
+- **History** — review three weekly values, one seven-day chart, and recent
+  session rows. Filters and exports stay secondary.
+- **Settings** — set four common defaults. Open **Advanced** only for detailed
+  breathing, audio, privacy, diagnostics, and Home Assistant controls.
 
 Press **Space** while the Meditate tab background has focus to start, pause, or
-resume breathing. The shortcut is ignored while interacting with a focused
-input, select, slider, text area, button, or editable element. Tap the breathing
-circle on mobile.
+resume the full session. The shortcut is ignored while interacting with a
+focused input, select, slider, text area, button, link, or editable element.
 
 ## Data and backups
 

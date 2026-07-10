@@ -163,6 +163,7 @@ export default function App() {
                 active={activeTab === 'history'}
                 meditations={meditations}
                 notify={notify}
+                onMeditate={() => selectTab('meditate')}
                 revision={historyRevision}
               />
             </section>

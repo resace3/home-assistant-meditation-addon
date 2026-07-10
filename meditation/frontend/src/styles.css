@@ -666,3 +666,119 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 
 .breathing-circle[data-motion="reduce"] { transition: none; transform: scale(0.9) !important; }
+
+/* Minimal meditation experience */
+body { background: var(--canvas); }
+.app-shell { width: 100%; max-width: none; border: 0; background: var(--canvas); }
+.app-header { min-height: 72px; padding: 12px clamp(16px, 3vw, 32px); box-shadow: none; }
+.brand__mark { width: 42px; height: 42px; }
+.brand__mark svg { width: 36px; height: 36px; }
+.connection-dot__label { display: none; }
+.tabs { position: sticky; z-index: 20; top: 0; min-height: 52px; grid-template-columns: repeat(3, minmax(0, 150px)); }
+.tab { min-height: 52px; }
+main { padding: clamp(12px, 3vw, 28px); }
+.card, .history-section { border-radius: 16px; box-shadow: none; }
+.page-intro { max-width: 760px; margin: 0 auto 18px; }
+.page-intro h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 1.9rem); letter-spacing: -0.035em; }
+
+.meditate-view { width: min(100%, 760px); margin: 0 auto; }
+.meditation-card { padding: clamp(18px, 4vw, 34px); }
+.meditation-intro { text-align: center; }
+.meditation-intro h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); letter-spacing: -0.04em; }
+.meditation-intro p, .practice-description { color: var(--text-muted); font-size: .88rem; line-height: 1.5; }
+.meditation-intro p { margin: 7px 0 24px; }
+.meditation-choices { display: grid; grid-template-columns: 1.35fr .8fr 1fr; gap: 10px; }
+.select-field { padding: 9px 11px; border-radius: 10px; background: var(--surface); }
+.select-field label { margin-bottom: 5px; text-transform: none; letter-spacing: 0; }
+.select-field select { min-height: 34px; }
+.practice-description { min-height: 1.4em; margin: 10px 2px 0; text-align: center; }
+.breathing-stage { padding: clamp(24px, 5vh, 42px) 0 18px; }
+.breathing-circle { width: clamp(170px, 33vw, 230px); border: 2px solid color-mix(in srgb, var(--accent) 52%, var(--border)); background: var(--accent-faint); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 5%, transparent); }
+.breathing-circle::before { display: none; }
+.breathing-circle[data-active="true"].breathing-circle--inhale,
+.breathing-circle[data-active="true"].breathing-circle--hold { box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 7%, transparent); }
+.breathing-circle__content strong { font-size: clamp(1.2rem, 4vw, 1.55rem); }
+.breathing-circle__content > span { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.session-progress { max-width: 560px; margin: 0 auto; }
+.session-progress progress::-webkit-progress-value { background: var(--accent); }
+.primary-transport { display: flex; align-items: center; flex-direction: column; margin-top: 22px; }
+.play-button { display: grid; place-items: center; width: 74px; height: 74px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 24%, transparent); }
+.play-button:hover:not(:disabled) { background: var(--accent-strong); }
+.play-button:active:not(:disabled) { transform: scale(.97); }
+.play-button .spinner { width: 27px; height: 27px; }
+.session-state { margin-top: 10px; color: var(--text); font-size: .82rem; font-weight: 650; }
+.keyboard-hint { margin: 5px 0 0; color: var(--text-faint); font-size: .75rem; }
+.session-actions { margin-top: 14px; padding-top: 0; border: 0; }
+.sound-volume, .audio-balance { max-width: 560px; margin-inline: auto; }
+.sound-volume { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.sound-volume > div { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-muted); font-size: .78rem; }
+.sound-volume input, .audio-balance input { width: 100%; accent-color: var(--accent); }
+.audio-balance { margin-top: 13px; padding: 12px 0; border-top: 1px solid var(--border); }
+.audio-balance summary, .advanced-settings > summary, .history-filters summary, .secondary-menu summary { cursor: pointer; color: var(--accent); font-size: .82rem; font-weight: 700; }
+.audio-balance .mixer-control { margin-top: 8px; }
+
+.history-view { width: min(100%, 820px); }
+.history-summary { display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; }
+.history-summary > div { display: flex; min-width: 0; align-items: center; flex-direction: column; gap: 5px; padding: 18px 10px; text-align: center; }
+.history-summary > div + div { border-left: 1px solid var(--border); }
+.history-summary strong { font-size: clamp(1.35rem, 4vw, 1.75rem); }
+.history-summary span { color: var(--text-muted); font-size: .72rem; }
+.history-section { padding: 18px; }
+.chart-card { padding: 0; border: 0; background: transparent; }
+.mini-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(5px, 2vw, 16px); min-height: 190px; margin-top: 14px; padding-top: 8px; border-bottom: 1px solid var(--border); }
+.mini-chart__day { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 7px; min-width: 0; }
+.mini-chart__day strong { font-size: .72rem; font-variant-numeric: tabular-nums; }
+.mini-chart__track { display: flex; width: min(34px, 65%); height: 126px; align-items: flex-end; overflow: hidden; border-radius: 7px 7px 0 0; background: var(--surface-subtle); }
+.mini-chart__track > span { width: 100%; min-height: 3px; border-radius: 7px 7px 0 0; background: var(--accent); }
+.mini-chart__day small { padding-bottom: 8px; color: var(--text-muted); font-size: .66rem; white-space: nowrap; }
+.secondary-menu { position: relative; }
+.secondary-menu summary { display: flex; align-items: center; gap: 6px; padding: 9px; list-style: none; }
+.secondary-menu > div { position: absolute; z-index: 5; right: 0; display: grid; min-width: 100px; padding: 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.secondary-menu a { padding: 8px; border-radius: 6px; text-decoration: none; }
+.secondary-menu a:hover { background: var(--surface-subtle); }
+.history-filters { margin-bottom: 12px; }
+.history-filters summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.filters { margin-bottom: 8px; }
+.session-list { display: grid; }
+.session-list--loading { opacity: .55; }
+.session-row { display: grid; grid-template-columns: 1.15fr 1.4fr .75fr auto auto; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 8px; border: 0; border-top: 1px solid var(--border); background: transparent; text-align: left; }
+.session-row:hover { background: var(--surface-subtle); }
+.session-row > span:not(.status-pill) { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.session-row strong { overflow: hidden; font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.session-row small { color: var(--text-muted); font-size: .68rem; }
+
+.settings-view { width: min(100%, 760px); }
+.settings-grid { display: block; }
+.settings-section__heading { padding: 17px 18px; background: var(--surface); }
+.settings-section__heading h2 { color: var(--text); }
+.saved-status { display: inline-flex; align-items: center; gap: 6px; color: var(--success); font-size: .82rem; font-weight: 700; }
+.advanced-settings { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.advanced-settings > summary { min-height: 52px; padding: 17px 18px; list-style-position: inside; }
+.advanced-settings__body { display: grid; gap: 14px; padding: 0 14px 14px; }
+.advanced-settings__body .settings-section { box-shadow: none; }
+
+@media (max-width: 620px) {
+  .app-header { min-height: 62px; padding: 9px 14px; }
+  .brand { gap: 8px; }
+  .brand__mark { width: 34px; height: 34px; }
+  .brand p { display: none; }
+  .meditation-choices { grid-template-columns: 1fr; }
+  .meditation-card { padding: 16px 14px; }
+  .meditation-intro p { margin-bottom: 15px; }
+  .meditation-choices { gap: 7px; }
+  .select-field { padding-block: 7px; }
+  .practice-description { margin-top: 7px; font-size: .78rem; }
+  .breathing-stage { padding-block: 14px 8px; }
+  .breathing-circle { width: min(43vw, 165px); }
+  .primary-transport { margin-top: 14px; }
+  .history-summary span { max-width: 90px; }
+  .mini-chart { gap: 3px; min-height: 160px; }
+  .mini-chart__track { width: 55%; height: 98px; }
+  .mini-chart__day small { font-size: .64rem; }
+  .session-row { grid-template-columns: 1fr auto; gap: 7px 12px; padding: 12px 4px; }
+  .session-row__date, .session-row__practice { grid-column: 1; }
+  .session-row__listened { grid-column: 2; grid-row: 1; align-items: flex-end; }
+  .session-row .status-pill { grid-column: 2; grid-row: 2; justify-self: end; }
+  .session-row > svg { display: none; }
+  .form-row { min-height: 68px; }
+}

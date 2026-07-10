@@ -47,7 +47,7 @@ jobs:
           push: false
           tags: local/meditation:${{ matrix.arch }}-test
           build-args: |
-            BUILD_VERSION=1.0.1
+            BUILD_VERSION=1.1.0
             BUILD_ARCH=${{ matrix.arch }}
           cache-from: type=gha,scope=meditation-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=meditation-${{ matrix.arch }}

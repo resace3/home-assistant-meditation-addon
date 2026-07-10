@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-07-10
+
+- Redesigned Meditate around one calm surface and one dominant Play/Pause action.
+- Added three-to-twenty-minute presets, a simplified sound picker, synchronized breathing, and Space keyboard control.
+- Reduced History to three weekly values, one seven-day chart, and responsive session rows.
+- Reduced Settings to four essentials with compatibility, data, and integration controls under Advanced.
+- Preserved the existing SQLite schema, session recovery, exports, audio assets, and Home Assistant entities.
+
 ## 1.0.1 - 2026-07-10
 
 - Fixed s6 environment propagation so the server receives `SUPERVISOR_TOKEN`

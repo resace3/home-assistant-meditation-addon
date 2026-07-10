@@ -19,35 +19,35 @@ evidence of an installed build.
 
 ## Meditate
 
-The primary card presents meditation/duration/ambience selection, breathing
-circle, current phase/countdown, Space hint, progress, elapsed/remaining time,
-seek, play/pause/resume, stop/finish/restart, mute, separate cue/ambience volume,
-and optional end chime.
+The single primary card presents practice, duration, and optional sound
+selection; a non-interactive breathing visualization; elapsed/total progress;
+one dominant Play/Pause action; and small Restart and Finish actions. Sound
+volume is visible while voice balance and mute remain collapsed.
 
-Audio and breathing states remain visually distinct. The circle is a real
-button/touch target. Reduced motion keeps state/countdown information but avoids
-large scaling movement.
+Breathing starts, pauses, resumes, and resets with the session. Reduced motion
+keeps phase/countdown information but avoids large scaling movement.
 
 **Space contract:** when Meditate is active and focus is not on an interactive
 or editable control, Space prevents page scroll and starts/pauses/resumes the
-breathing state machine from its current phase/time. It never hijacks the
+meditation session and breathing guide together. It never hijacks the
 standard Space behavior of a focused button, slider, input, select, text area,
 or editable element.
 
 ## History
 
-Summary cards show this week/month, total time, current streak, and longest
-streak from stored actual time. History is newest first with date/time,
-meditation, planned/actual duration, completion, ambience, and status. Filters,
-incremental pagination, details, confirmed deletion, CSV/JSON export, empty and
-error states, plus accessible text summaries accompany charts.
+One summary surface shows sessions this week, minutes this week, and current
+streak. One chart shows actual minutes from the past seven days. Responsive
+rows show date, practice, planned and actual duration, and status. Date/practice
+filters and CSV/JSON exports are collapsed by default.
 
 On narrow screens the cards wrap and history becomes a scrollable/table-card
 presentation without reducing text below readable size.
 
 ## Settings
 
-Sections cover:
+Four visible controls cover default duration, default background sound,
+breathing guide, and interrupted-session recovery. One closed **Advanced**
+section retains:
 
 - general defaults, chime, last selections, and interrupted-session behavior;
 - inhale/hold/exhale/pause, breathing animation/cues, start coupling, reduced

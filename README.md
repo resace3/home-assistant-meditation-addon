@@ -6,10 +6,9 @@ practice, accurate listening-time history, and Home Assistant activity states.
 
 > **Keyboard shortcut — Space**
 >
-> While the **Meditate** tab is active, press **Space** to start or pause the
-> breathing guide. The shortcut is ignored while focus is on an input, select,
-> button, slider, text area, or editable element. On touch devices, tap the
-> breathing circle instead.
+> While the **Meditate** tab is active, press **Space** to start, pause, or
+> resume the meditation session. The shortcut is ignored while focus is on an
+> interactive control.
 
 ![Three-tab product reference showing Meditate, History, and Settings](docs/reference-ui.png)
 
@@ -17,22 +16,24 @@ The image above is the supplied product reference, not a screenshot of an
 installed instance. The application implements the layout as a responsive,
 accessible interface rather than embedding the image.
 
-![Meditation App running through Home Assistant Ingress](docs/screenshots/meditate-desktop.png)
+![Minimal desktop meditation screen](docs/screenshots/meditate-desktop-1.1.0.png)
 
-The screenshot above is the verified `aarch64` build running on Home Assistant
-Green through Ingress.
+Additional responsive views: [mobile Meditate](docs/screenshots/meditate-mobile-1.1.0.png),
+[desktop History](docs/screenshots/history-desktop-1.1.0.png),
+[mobile History](docs/screenshots/history-mobile-1.1.0.png), and
+[minimal Settings](docs/screenshots/settings-minimal-1.1.0.png).
 
 ## Features
 
-- **Meditate:** five meditation choices, separate spoken-guidance and ambience
-  players, progress and actual elapsed time, play/pause/resume/stop/restart,
-  ±15-second seeking, mute, volume, and optional end chime.
+- **Meditate:** five calm practices, 3/5/10/15/20-minute presets, optional
+  ambience, one dominant Play/Pause action, progress, Restart, and Finish.
 - **Breathing:** configurable inhale, hold, exhale, and pause phases; smooth
-  animation; phase countdown; Space/tap control; reduced-motion support.
-- **History:** actual listened time, completion percentage, status, filters,
-  details, soft deletion, pagination, CSV/JSON export, summaries, and charts.
-- **Settings:** general, breathing, sound, retention/privacy, and Home Assistant
-  publishing controls stored in SQLite.
+  animation synchronized with session play/pause; phase countdown; and
+  reduced-motion support.
+- **History:** three weekly summary values, one seven-day chart, responsive
+  session rows, minimal filters, details, pagination, and secondary exports.
+- **Settings:** four essential defaults; compatibility, data, and Home Assistant
+  controls remain available in a collapsed Advanced section.
 - **Reliability:** server-authoritative heartbeats, idempotency keys, bounded
   disconnected time, abandoned-session recovery, UTC storage, and migrations.
 - **Home Assistant:** stable state IDs and optional lifecycle events published
@@ -158,13 +159,11 @@ database rows.
 
 | Input | Result |
 | --- | --- |
-| Space on the Meditate page background | Start, pause, or resume breathing; prevents page scroll |
-| Space while a control has focus | Normal browser/control behavior; breathing is untouched |
-| Tap/click breathing circle | Same breathing toggle as Space |
+| Space on the Meditate page background | Start, pause, or resume the full session |
+| Space while a control has focus | Normal browser/control behavior; session is untouched |
 | Play/pause | Start only after the required browser user gesture; preserve position |
-| Stop/finish | Stop both audio layers and record only actual listening time |
-| ±15 seconds | Seek the spoken guidance without double-counting listening time |
-| Voice / sound sliders | Independently mix one-time spoken guidance and looping ambience |
+| Restart / Finish | Reset or stop both audio layers and record actual listening time |
+| Sound volume / Audio balance | Set ambience directly; reveal voice and mute controls only when needed |
 
 Closing the panel prevents indefinite counting: heartbeat accounting is capped,
 and stale active sessions are marked interrupted. Reopening can offer recovery
@@ -234,7 +233,7 @@ python -m uvicorn app.main:app --app-dir meditation --host 127.0.0.1 --port 8099
 Build the same context used by Home Assistant:
 
 ```bash
-docker build --build-arg BUILD_VERSION=1.0.1 --build-arg BUILD_ARCH=amd64 \
+docker build --build-arg BUILD_VERSION=1.1.0 --build-arg BUILD_ARCH=amd64 \
   -t meditation:local meditation
 ```
 

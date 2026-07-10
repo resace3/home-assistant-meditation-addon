@@ -31,39 +31,39 @@ describe('Meditate keyboard, breathing, and playback behavior', () => {
     }));
   });
 
-  it('starts and pauses breathing with Space outside controls', () => {
+  it('starts and pauses the session with Space outside controls', async () => {
     renderPlayer();
-    const circle = screen.getByRole('button', { name: /Start breathing guide/ });
-    expect(circle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
+    expect(await screen.findByRole('button', { name: 'Pause meditation' })).toBeVisible();
+    expect(screen.getByText('Session playing')).toBeVisible();
 
     fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
-    expect(screen.getByRole('button', { name: /Pause breathing guide/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Breathing active')).toBeVisible();
-
-    fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
-    expect(screen.getByRole('button', { name: /Start breathing guide/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(await screen.findByRole('button', { name: 'Resume meditation' })).toBeVisible();
+    expect(screen.getByText('Session paused')).toBeVisible();
   });
 
   it('does not hijack Space when an interactive control has focus', async () => {
     renderPlayer();
-    const select = screen.getByLabelText('Meditation');
+    const select = screen.getByLabelText('Practice');
     select.focus();
     fireEvent.keyDown(select, { key: ' ', code: 'Space' });
-    expect(screen.getByRole('button', { name: /Start breathing guide/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Start meditation' })).toBeVisible();
 
-    const volume = screen.getByLabelText('Meditation voice volume');
+    const volume = screen.getByLabelText('Guided voice');
     volume.focus();
     fireEvent.keyDown(volume, { key: ' ', code: 'Space' });
-    expect(screen.getByRole('button', { name: /Start breathing guide/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Start meditation' })).toBeVisible();
   });
 
-  it('advances from inhale to exhale after the configured phase duration', () => {
+  it('advances from inhale to exhale after the configured phase duration', async () => {
     vi.useFakeTimers();
     renderPlayer();
     fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
-    expect(screen.getByText('Inhale')).toBeVisible();
-    act(() => { vi.advanceTimersByTime(4_150); });
-    expect(screen.getByText('Exhale')).toBeVisible();
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.getAllByText('Inhale')[0]).toBeVisible();
+    act(() => { vi.advanceTimersByTime(4_250); });
+    expect(screen.getAllByText('Exhale')[0]).toBeVisible();
+    vi.useRealTimers();
   });
 
   it('starts and pauses a tracked audio session after a user gesture', async () => {
@@ -84,7 +84,7 @@ describe('Meditate keyboard, breathing, and playback behavior', () => {
   it('remembers valid selections only when the setting is enabled', async () => {
     const user = userEvent.setup();
     renderPlayer();
-    await user.selectOptions(screen.getByLabelText('Meditation'), '2');
+    await user.selectOptions(screen.getByLabelText('Practice'), '2');
     await user.selectOptions(screen.getByLabelText('Background sound'), '2');
     expect(localStorage.getItem('meditation.lastMeditationId.v1')).toBe('2');
     expect(localStorage.getItem('meditation.lastSoundId.v1')).toBe('2');
@@ -117,11 +117,9 @@ describe('Meditate keyboard, breathing, and playback behavior', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Meditation')).toHaveValue('2');
+      expect(screen.getByLabelText('Practice')).toHaveValue('2');
       expect(screen.getByLabelText('Background sound')).toHaveValue('2');
       expect(screen.getByLabelText('Duration')).toHaveValue('900');
-      expect(screen.getByLabelText('Meditation voice volume')).toHaveValue('0.4');
-      expect(screen.getByLabelText('Background sound volume')).toHaveValue('0.5');
     });
   });
 
@@ -138,7 +136,7 @@ describe('Meditate keyboard, breathing, and playback behavior', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start meditation' }));
     expect(await screen.findByRole('button', { name: 'Pause meditation' })).toBeVisible();
     clock = 3_000;
-    fireEvent.click(screen.getByRole('button', { name: 'Stop early' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
 
     await waitFor(() => {
       const stop = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/stop'));

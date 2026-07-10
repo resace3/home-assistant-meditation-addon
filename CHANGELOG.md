@@ -2,6 +2,12 @@
 
 All notable changes are documented here. Versions follow semantic versioning.
 
+## 1.1.0 - 2026-07-10
+
+- Introduced the minimalist meditation, history, and settings experience.
+- Kept server-authoritative session accounting and existing SQLite history intact.
+- Added responsive stacked history rows and accessibility-focused keyboard behavior.
+
 ## 1.0.0 - 2026-07-10
 
 - Initial private Home Assistant App release.
