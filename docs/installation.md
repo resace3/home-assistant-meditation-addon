@@ -121,7 +121,7 @@ and bind only to localhost. This is not an installed production configuration:
 
 ```bash
 docker build \
-  --build-arg BUILD_VERSION=1.0.1 \
+  --build-arg BUILD_VERSION=1.1.0 \
   --build-arg BUILD_ARCH=amd64 \
   -t meditation:local meditation
 
