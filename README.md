@@ -17,6 +17,11 @@ The image above is the supplied product reference, not a screenshot of an
 installed instance. The application implements the layout as a responsive,
 accessible interface rather than embedding the image.
 
+![Meditation App running through Home Assistant Ingress](docs/screenshots/meditate-desktop.png)
+
+The screenshot above is the verified `aarch64` build running on Home Assistant
+Green through Ingress.
+
 ## Features
 
 - **Meditate:** five meditation choices, separate spoken-guidance and ambience
