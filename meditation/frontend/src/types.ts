@@ -60,6 +60,7 @@ export interface ChartPoint {
 
 export interface MeditationStats {
   sessions_this_week: number;
+  total_minutes_this_week: number;
   sessions_this_month: number;
   total_meditation_sec: number;
   total_minutes_today: number;
@@ -129,7 +130,7 @@ export interface HistoryFilters {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   default_meditation_id: null,
-  default_duration_sec: 600,
+  default_duration_sec: 300,
   end_chime_enabled: true,
   chime_volume: 0.55,
   remember_last_meditation: true,

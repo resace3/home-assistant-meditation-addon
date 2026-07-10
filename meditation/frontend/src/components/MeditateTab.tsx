@@ -26,6 +26,9 @@ interface MeditateTabProps {
 const ACTIVE_SESSION_KEY = 'meditation.activeSession.v1';
 const LAST_MEDITATION_KEY = 'meditation.lastMeditationId.v1';
 const LAST_SOUND_KEY = 'meditation.lastSoundId.v1';
+const VOICE_VOLUME_KEY = 'meditation.voiceVolume.v1';
+const SOUND_VOLUME_KEY = 'meditation.soundVolume.v1';
+const SESSION_DURATIONS = [180, 300, 600, 900, 1200];
 
 function uuid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -40,6 +43,25 @@ function rememberedId(key: string, enabled: boolean, available: Array<{ id: numb
   if (!enabled) return fallback;
   const stored = Number(localStorage.getItem(key));
   return available.some((item) => item.id === stored) ? stored : fallback;
+}
+
+function rememberedVolume(key: string, fallback: number): number {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return fallback;
+  const stored = Number(raw);
+  return Number.isFinite(stored) && stored >= 0 && stored <= 1 ? stored : fallback;
+}
+
+function practiceName(meditation: Meditation): string {
+  if (meditation.slug === 'focus-clarity') return 'Focus';
+  if (meditation.slug === 'stress-relief') return 'Box Breathing';
+  return meditation.name;
+}
+
+function soundName(sound: Sound): string {
+  if (sound.slug === 'ocean-waves') return 'Ocean';
+  if (sound.slug === 'soft-brown-noise') return 'Soft Noise';
+  return sound.name;
 }
 
 function formatClock(seconds: number): string {
@@ -96,19 +118,26 @@ export function MeditateTab({
   notify,
   onSessionRecorded,
 }: MeditateTabProps) {
+  const visibleSounds = useMemo(
+    () => sounds.filter((item) => item.slug !== 'night-ambience'),
+    [sounds],
+  );
+  const supportedDefaultDuration = SESSION_DURATIONS.includes(settings.default_duration_sec)
+    ? settings.default_duration_sec
+    : 300;
   const defaultMeditation = settings.default_meditation_id && meditations.some((item) => item.id === settings.default_meditation_id)
     ? settings.default_meditation_id
     : meditations[0]?.id ?? 0;
-  const defaultSound = settings.default_sound_id && sounds.some((item) => item.id === settings.default_sound_id)
+  const defaultSound = settings.default_sound_id && visibleSounds.some((item) => item.id === settings.default_sound_id)
     ? settings.default_sound_id
-    : sounds[0]?.id ?? 0;
+    : visibleSounds[0]?.id ?? 0;
   const initialMeditation = rememberedId(LAST_MEDITATION_KEY, settings.remember_last_meditation, meditations, defaultMeditation);
-  const initialSound = rememberedId(LAST_SOUND_KEY, settings.remember_last_sound, sounds, defaultSound);
+  const initialSound = rememberedId(LAST_SOUND_KEY, settings.remember_last_sound, visibleSounds, defaultSound);
   const [meditationId, setMeditationId] = useState(initialMeditation);
   const [soundId, setSoundId] = useState(initialSound);
-  const [duration, setDuration] = useState(settings.default_duration_sec);
-  const [voiceVolume, setVoiceVolume] = useState(settings.voice_volume);
-  const [soundVolume, setSoundVolume] = useState(settings.sound_volume);
+  const [duration, setDuration] = useState(supportedDefaultDuration);
+  const [voiceVolume, setVoiceVolume] = useState(() => rememberedVolume(VOICE_VOLUME_KEY, settings.voice_volume));
+  const [soundVolume, setSoundVolume] = useState(() => rememberedVolume(SOUND_VOLUME_KEY, settings.sound_volume));
   const [muted, setMuted] = useState(false);
   const [playback, setPlayback] = useState<PlaybackState>('idle');
   const [session, setSession] = useState<MeditationSession | null>(null);
@@ -126,7 +155,7 @@ export function MeditateTab({
   const fadeRef = useRef<{ frame: number; resolve: () => void } | null>(null);
 
   const selectedMeditation = meditations.find((item) => item.id === meditationId) ?? meditations[0];
-  const selectedSound = sounds.find((item) => item.id === soundId) ?? sounds[0];
+  const selectedSound = visibleSounds.find((item) => item.id === soundId);
 
   useEffect(() => {
     if (playback !== 'idle' && playback !== 'finished') return;
@@ -139,23 +168,23 @@ export function MeditateTab({
     setSoundId(rememberedId(
       LAST_SOUND_KEY,
       settings.remember_last_sound,
-      sounds,
+      visibleSounds,
       defaultSound,
     ));
-    setDuration(settings.default_duration_sec);
-    setVoiceVolume(settings.voice_volume);
-    setSoundVolume(settings.sound_volume);
+    setDuration(supportedDefaultDuration);
+    setVoiceVolume(rememberedVolume(VOICE_VOLUME_KEY, settings.voice_volume));
+    setSoundVolume(rememberedVolume(SOUND_VOLUME_KEY, settings.sound_volume));
   }, [
     defaultMeditation,
     defaultSound,
     meditations,
     playback,
-    settings.default_duration_sec,
     settings.remember_last_meditation,
     settings.remember_last_sound,
     settings.sound_volume,
     settings.voice_volume,
-    sounds,
+    supportedDefaultDuration,
+    visibleSounds,
   ]);
 
   useEffect(() => {
@@ -167,6 +196,9 @@ export function MeditateTab({
     if (settings.remember_last_sound && soundId) localStorage.setItem(LAST_SOUND_KEY, String(soundId));
     else localStorage.removeItem(LAST_SOUND_KEY);
   }, [settings.remember_last_sound, soundId]);
+
+  useEffect(() => localStorage.setItem(VOICE_VOLUME_KEY, String(voiceVolume)), [voiceVolume]);
+  useEffect(() => localStorage.setItem(SOUND_VOLUME_KEY, String(soundVolume)), [soundVolume]);
 
   const onPhaseChange = useCallback((phase: BreathingPhase) => {
     if (settings.breathing_cue_sound_enabled && (phase === 'inhale' || phase === 'exhale')) playBreathingCue();
@@ -181,10 +213,6 @@ export function MeditateTab({
   }, settings.breathing_animation_enabled, onPhaseChange);
 
   const effectiveReducedMotion = settings.reduced_motion_override === 'reduce';
-  const durations = useMemo(() => {
-    const values = new Set([300, 600, 900, 1200, 1800, duration, settings.default_duration_sec, selectedMeditation?.default_duration_sec ?? 600]);
-    return [...values].filter((value) => value >= 60).sort((a, b) => a - b);
-  }, [duration, selectedMeditation?.default_duration_sec, settings.default_duration_sec]);
 
   const getElapsed = useCallback(() => {
     if (activeStartedRef.current === null) return accruedRef.current;
@@ -213,6 +241,8 @@ export function MeditateTab({
       }
     });
   }, []);
+
+  useEffect(() => () => stopAudio(), [stopAudio]);
 
   const fadeAudioLevels = useCallback((voiceTarget: number, soundTarget: number, seconds: number) => {
     if (fadeRef.current) {
@@ -314,7 +344,7 @@ export function MeditateTab({
       if (restored.status === 'interrupted' && settings.auto_resume_interrupted) {
         const remaining = Math.max(60, Math.round(restored.planned_duration_sec - restored.listened_duration_sec));
         setMeditationId(stored.meditationId);
-        setSoundId(stored.soundId ?? sounds[0]?.id ?? 0);
+        setSoundId(visibleSounds.some((item) => item.id === stored.soundId) ? stored.soundId ?? 0 : 0);
         setDuration(remaining);
         accruedRef.current = 0;
         setElapsed(0);
@@ -334,7 +364,7 @@ export function MeditateTab({
         : restored;
       setSession(paused);
       setMeditationId(stored.meditationId);
-      setSoundId(stored.soundId ?? sounds[0]?.id ?? 0);
+      setSoundId(visibleSounds.some((item) => item.id === stored.soundId) ? stored.soundId ?? 0 : 0);
       setDuration(stored.duration);
       accruedRef.current = paused.listened_duration_sec;
       setElapsed(paused.listened_duration_sec);
@@ -349,19 +379,7 @@ export function MeditateTab({
       localStorage.removeItem(ACTIVE_SESSION_KEY);
       setPlayback('idle');
     });
-  }, [meditations.length, notify, settings.auto_resume_interrupted, sounds]);
-
-  useEffect(() => {
-    if (!active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.code !== 'Space') || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-      if (isInteractiveTarget(event.target)) return;
-      event.preventDefault();
-      breathing.toggle();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, breathing]);
+  }, [meditations.length, notify, settings.auto_resume_interrupted, visibleSounds]);
 
   useEffect(() => {
     if (breathingWasActiveRef.current && !breathing.active) {
@@ -450,7 +468,7 @@ export function MeditateTab({
       await playAudio();
       activeStartedRef.current = performance.now();
       setPlayback('playing');
-      if (settings.start_breathing_with_session) breathing.start();
+      breathing.start();
     } catch (error) {
       stopAudio();
       if (created) {
@@ -464,12 +482,13 @@ export function MeditateTab({
     } finally {
       startingRef.current = false;
     }
-  }, [breathing, duration, notify, persistActive, playAudio, playback, selectedMeditation, selectedSound?.id, settings.start_breathing_with_session, stopAudio]);
+  }, [breathing, duration, notify, persistActive, playAudio, playback, selectedMeditation, selectedSound?.id, stopAudio]);
 
   const pauseSession = useCallback(async () => {
     if (!session || playback !== 'playing') return;
     const listened = syncElapsed();
     stopAudio();
+    if (breathing.active) breathing.toggle();
     setPlayback('paused');
     try {
       const updated = await api.lifecycle(session.session_uuid, 'pause', {
@@ -481,7 +500,7 @@ export function MeditateTab({
     } catch (error) {
       setTrackingWarning(error instanceof Error ? error.message : 'Pause could not be synchronized.');
     }
-  }, [persistActive, playback, session, stopAudio, syncElapsed]);
+  }, [breathing, persistActive, playback, session, stopAudio, syncElapsed]);
 
   const resumeSession = useCallback(async () => {
     if (!session || playback !== 'paused') return;
@@ -496,13 +515,14 @@ export function MeditateTab({
       persistActive(updated);
       activeStartedRef.current = performance.now();
       setPlayback('playing');
+      breathing.start();
     } catch (error) {
       stopAudio();
       const message = error instanceof Error ? error.message : 'The session could not resume.';
       setAudioError(message);
       notify(message, 'error');
     }
-  }, [notify, persistActive, playAudio, playback, session, stopAudio]);
+  }, [breathing, notify, persistActive, playAudio, playback, session, stopAudio]);
 
   const restartSession = useCallback(async () => {
     if (playback === 'starting' || playback === 'ending') return;
@@ -524,13 +544,19 @@ export function MeditateTab({
     await startSession(true);
   }, [breathing, onSessionRecorded, playback, session, startSession, stopAudio, syncElapsed]);
 
-  const skip = (seconds: number) => {
-    const audio = voiceRef.current;
-    if (!audio) return;
-    const maximum = Number.isFinite(audio.duration) ? audio.duration : Number.MAX_SAFE_INTEGER;
-    audio.currentTime = clamp(audio.currentTime + seconds, 0, maximum);
-    if (playback === 'playing' && audio.paused) void audio.play().catch(() => undefined);
-  };
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.key !== ' ' && event.code !== 'Space') || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (isInteractiveTarget(event.target)) return;
+      event.preventDefault();
+      if (playback === 'playing') void pauseSession();
+      else if (playback === 'paused') void resumeSession();
+      else if (playback === 'idle' || playback === 'finished') void startSession();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, pauseSession, playback, resumeSession, startSession]);
 
   if (!selectedMeditation) {
     return <EmptyState icon="lotus" title="No meditations available">Enable or add a meditation in the add-on data before starting a session.</EmptyState>;
@@ -543,106 +569,115 @@ export function MeditateTab({
   const voiceUrl = ingressSafeUrl(selectedMeditation.audio_url ?? selectedMeditation.guidance_audio_url ?? '');
   const soundUrl = ingressSafeUrl(selectedSound?.audio_url ?? '');
   const motion = settings.reduced_motion_override === 'allow' ? 'allow' : effectiveReducedMotion ? 'reduce' : 'system';
+  const sessionState = playback === 'playing'
+    ? 'Session playing'
+    : playback === 'paused'
+      ? 'Session paused'
+      : playback === 'finished'
+        ? session?.status === 'completed' ? 'Session completed' : 'Session stopped early'
+        : isBusy ? 'Preparing session' : 'Ready';
 
   return (
-    <div className="meditate-layout">
+    <div className="meditate-view">
       <section className="meditation-card card" aria-label="Meditation player">
-        <div className="selection-grid">
-          <div className="select-field select-field--primary">
-            <label htmlFor="meditation-select">Meditation</label>
+        <header className="meditation-intro">
+          <h1 id="meditation-heading">Take five quiet minutes</h1>
+          <p>Choose a practice, press play, and breathe.</p>
+        </header>
+
+        <div className="meditation-choices">
+          <div className="select-field">
+            <label htmlFor="meditation-select">Practice</label>
             <select
               disabled={!canConfigure}
               id="meditation-select"
-              onChange={(event) => {
-                const id = Number(event.target.value);
-                const next = meditations.find((item) => item.id === id);
-                setMeditationId(id);
-                if (next) setDuration(next.default_duration_sec);
-              }}
+              onChange={(event) => setMeditationId(Number(event.target.value))}
               value={meditationId}
             >
-              {meditations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {meditations.map((item) => <option key={item.id} value={item.id}>{practiceName(item)}</option>)}
             </select>
-            <span>{selectedMeditation.description}</span>
           </div>
           <div className="select-field">
             <label htmlFor="duration-select">Duration</label>
             <select disabled={!canConfigure} id="duration-select" onChange={(event) => setDuration(Number(event.target.value))} value={duration}>
-              {durations.map((seconds) => <option key={seconds} value={seconds}>{seconds / 60} min</option>)}
+              {SESSION_DURATIONS.map((seconds) => <option key={seconds} value={seconds}>{seconds / 60} minutes</option>)}
             </select>
           </div>
           <div className="select-field">
             <label htmlFor="sound-select">Background sound</label>
             <select disabled={!canConfigure} id="sound-select" onChange={(event) => setSoundId(Number(event.target.value))} value={soundId}>
-              {sounds.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              <option value="0">None</option>
+              {visibleSounds.map((item) => <option key={item.id} value={item.id}>{soundName(item)}</option>)}
             </select>
           </div>
         </div>
+        <p className="practice-description">{selectedMeditation.description}</p>
 
         <div className="breathing-stage">
-          <button
-            aria-label={`${breathing.active ? 'Pause' : 'Start'} breathing guide. Current phase ${breathing.state.label}`}
-            aria-pressed={breathing.active}
+          <div
+            aria-label={settings.breathing_animation_enabled
+              ? `${breathing.state.label}, ${Math.max(1, Math.ceil(breathing.state.remainingMs / 1000))} seconds`
+              : 'Breathing guide off'}
             className={`breathing-circle breathing-circle--${breathing.state.phase}`}
             data-active={breathing.active}
             data-motion={motion}
-            disabled={!settings.breathing_animation_enabled}
-            onClick={breathing.toggle}
+            role="img"
             style={{ '--phase-duration': `${breathing.state.durationMs}ms` } as React.CSSProperties}
-            type="button"
           >
-            <span className="breathing-circle__glow" />
-            <span className="breathing-circle__content" aria-live="polite">
-              <strong>{settings.breathing_animation_enabled ? breathing.state.label : 'Breathing off'}</strong>
-              <span>{breathing.active ? `${Math.max(1, Math.ceil(breathing.state.remainingMs / 1000))}s` : breathing.state.durationMs ? `${breathing.state.durationMs / 1000}s` : ''}</span>
-              <small>{breathing.active ? 'Tap to pause' : 'Tap to begin'}</small>
+            <span className="breathing-circle__content">
+              <strong>{settings.breathing_animation_enabled ? breathing.state.label : 'Breathe'}</strong>
+              <span>{settings.breathing_animation_enabled ? `${Math.max(1, Math.ceil(breathing.state.remainingMs / 1000))}` : ''}</span>
             </span>
-          </button>
-          <p className="breathing-hint">
-            <Icon name="breath" size={17} />
-            Press <kbd>SPACE</kbd> to start or pause breathing
-          </p>
-          <span className={`activity-state${breathing.active ? ' activity-state--active' : ''}`}>
-            Breathing {breathing.active ? 'active' : 'paused'}
-          </span>
+          </div>
+          <span className="sr-only" aria-live="polite">{breathing.active ? breathing.state.label : ''}</span>
         </div>
 
         <div className="session-progress">
-          <div className="session-progress__times"><span>{formatClock(elapsed)}</span><span>-{formatClock(duration - elapsed)}</span></div>
+          <div className="session-progress__times"><span>{formatClock(elapsed)}</span><span>{formatClock(duration)}</span></div>
           <progress aria-label="Meditation session progress" max="100" value={progress}>{Math.round(progress)}%</progress>
-          <span className="session-progress__caption">{Math.round(progress)}% of {duration / 60} minutes</span>
         </div>
 
         {trackingWarning && <div className="compact-warning" role="status"><Icon name="alert" size={17} />{trackingWarning}</div>}
         {audioError && <InlineError>{audioError}</InlineError>}
 
-        <div className="transport" aria-label="Meditation playback controls">
-          <button aria-label="Skip back 15 seconds" className="transport__secondary" disabled={!session || isBusy} onClick={() => skip(-15)} type="button">
-            <Icon name="back" /><span>15s</span>
-          </button>
+        <div className="primary-transport" aria-label="Meditation playback controls">
           {isPlaying ? (
-            <button aria-label="Pause meditation" className="transport__main" onClick={() => void pauseSession()} type="button"><Icon name="pause" size={28} /></button>
+            <button aria-label="Pause meditation" className="play-button" onClick={() => void pauseSession()} type="button"><Icon name="pause" size={32} /></button>
           ) : (
             <button
               aria-label={playback === 'paused' ? 'Resume meditation' : 'Start meditation'}
-              className="transport__main"
+              className="play-button"
               disabled={isBusy}
               onClick={() => void (playback === 'paused' ? resumeSession() : startSession())}
               type="button"
             >
-              {isBusy ? <Spinner label="Starting session" /> : <Icon name="play" size={28} />}
+              {isBusy ? <Spinner label="Preparing session" /> : <Icon name="play" size={32} />}
             </button>
           )}
-          <button aria-label="Skip forward 15 seconds" className="transport__secondary" disabled={!session || isBusy} onClick={() => skip(15)} type="button">
-            <span>15s</span><Icon name="forward" />
-          </button>
+          <span className="session-state" aria-live="polite">{sessionState}</span>
+          <p className="keyboard-hint">Press <kbd>Space</kbd> to play or pause</p>
         </div>
 
         <div className="session-actions">
           <button className="button button--quiet" disabled={!session || isBusy} onClick={() => void restartSession()} type="button"><Icon name="restart" />Restart</button>
-          <button className="button button--quiet" disabled={!session || isBusy || playback === 'finished'} onClick={() => void finish('stop')} type="button"><Icon name="stop" />Stop early</button>
-          <button className="button button--primary" disabled={!session || isBusy || playback === 'finished'} onClick={() => void finish('complete')} type="button"><Icon name="check" />Finish</button>
+          <button className="button button--quiet" disabled={!session || isBusy || playback === 'finished'} onClick={() => void finish(elapsed >= duration * 0.95 ? 'complete' : 'stop')} type="button"><Icon name="check" />Finish</button>
         </div>
+
+        <div className="sound-volume">
+          <div><label htmlFor="sound-volume">Sound volume</label><output>{Math.round(soundVolume * 100)}%</output></div>
+          <input disabled={!selectedSound} id="sound-volume" max="1" min="0" onChange={(event) => setSoundVolume(Number(event.target.value))} step="0.01" type="range" value={soundVolume} />
+        </div>
+
+        <details className="audio-balance">
+          <summary>Audio balance</summary>
+          <div className="mixer-control">
+            <div><label htmlFor="voice-volume">Guided voice</label><output>{Math.round(voiceVolume * 100)}%</output></div>
+            <input id="voice-volume" max="1" min="0" onChange={(event) => setVoiceVolume(Number(event.target.value))} step="0.01" type="range" value={voiceVolume} />
+          </div>
+          <button aria-pressed={muted} className="button button--quiet" onClick={() => setMuted((value) => !value)} type="button">
+            <Icon name={muted ? 'mute' : 'volume'} />{muted ? 'Unmute audio' : 'Mute audio'}
+          </button>
+        </details>
 
         <audio
           aria-label="Meditation voice audio"
@@ -660,29 +695,6 @@ export function MeditateTab({
           src={soundUrl || undefined}
         />
       </section>
-
-      <aside className="audio-mixer card" aria-label="Audio mixer">
-        <div className="section-heading">
-          <div><span className="eyebrow">Sound balance</span><h2>Audio mixer</h2></div>
-          <button aria-pressed={muted} className="icon-button icon-button--bordered" onClick={() => setMuted((value) => !value)} type="button">
-            <Icon name={muted ? 'mute' : 'volume'} /><span className="sr-only">{muted ? 'Unmute all audio' : 'Mute all audio'}</span>
-          </button>
-        </div>
-        <div className="mixer-control">
-          <div><span className="mixer-control__icon mixer-control__icon--voice"><Icon name="voice" /></span><label htmlFor="voice-volume">Guided voice</label><output>{Math.round(voiceVolume * 100)}%</output></div>
-          <input aria-label="Meditation voice volume" id="voice-volume" max="1" min="0" onChange={(event) => setVoiceVolume(Number(event.target.value))} step="0.01" type="range" value={voiceVolume} />
-        </div>
-        <div className="mixer-control">
-          <div><span className="mixer-control__icon"><Icon name="music" /></span><label htmlFor="sound-volume">{selectedSound?.name ?? 'Background sound'}</label><output>{Math.round(soundVolume * 100)}%</output></div>
-          <input aria-label="Background sound volume" id="sound-volume" max="1" min="0" onChange={(event) => setSoundVolume(Number(event.target.value))} step="0.01" type="range" value={soundVolume} />
-        </div>
-        <div className="now-playing">
-          <span className={`now-playing__art${isPlaying ? ' now-playing__art--playing' : ''}`}><Icon name="leaf" size={28} /></span>
-          <div><span>Session audio</span><strong>{isPlaying ? 'Playing' : playback === 'paused' ? 'Paused' : 'Ready'}</strong></div>
-          <span className={`status-pill${isPlaying ? ' status-pill--success' : ''}`}>{isPlaying ? 'Live' : 'Idle'}</span>
-        </div>
-        <p className="privacy-note"><Icon name="lock" size={16} /> Audio and session data stay on your Home Assistant device.</p>
-      </aside>
     </div>
   );
 }

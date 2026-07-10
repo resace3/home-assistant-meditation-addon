@@ -382,7 +382,7 @@ class Database:
             ) VALUES (
                 1,
                 (SELECT id FROM meditations WHERE slug='calm-relax'),
-                600, 1, 0.70, 1, 1, 0, 1, 4, 0, 6, 0, 1, 0,
+                300, 1, 0.70, 1, 1, 0, 1, 4, 0, 6, 0, 1, 0,
                 'system',
                 (SELECT id FROM sounds WHERE slug='gentle-rain'),
                 0.70, 0.90, 2, 2, 0, 1, 30, 1, ?

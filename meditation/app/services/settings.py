@@ -144,7 +144,7 @@ class SettingsService:
         return self.update(
             SettingsUpdate(
                 default_meditation_id=meditation_id,
-                default_duration_sec=600,
+                default_duration_sec=300,
                 end_chime_enabled=True,
                 chime_volume=0.70,
                 remember_last_meditation=True,

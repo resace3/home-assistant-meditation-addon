@@ -65,6 +65,7 @@ def test_settings_reject_unknown_wrong_type_ranges_and_references(
 
 
 def test_reset_breathing_and_all_settings(app_bundle, mutation_headers):
+    assert app_bundle.client.get("/api/v1/settings").json()["default_duration_sec"] == 300
     app_bundle.client.put(
         "/api/v1/settings",
         headers=mutation_headers,
@@ -82,6 +83,7 @@ def test_reset_breathing_and_all_settings(app_bundle, mutation_headers):
     assert reset.status_code == 200
     assert reset.json()["sound_volume"] == 0.7
     assert reset.json()["default_meditation_id"] == 1
+    assert reset.json()["default_duration_sec"] == 300
 
 
 def test_retention_soft_deletes_only_old_terminal_sessions(
