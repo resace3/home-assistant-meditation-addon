@@ -83,7 +83,7 @@ review binary diffs, update manifests, and run validation before commit.
 
 ```bash
 docker build \
-  --build-arg BUILD_VERSION=1.0.0 \
+  --build-arg BUILD_VERSION=1.0.1 \
   --build-arg BUILD_ARCH=amd64 \
   --tag meditation:local \
   meditation

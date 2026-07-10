@@ -1,6 +1,6 @@
 # Meditation
 
-Private, local-first spoken guided meditations, seamless relaxing sounds, breathing
+Privacy-preserving, local-first spoken guided meditations, seamless relaxing sounds, breathing
 practice, accurate listening history, and Home Assistant activity states.
 
 After installation, open **Meditation** from the Home Assistant sidebar. Press
@@ -12,5 +12,5 @@ server-side to Home Assistant and may be retained by Recorder. The App never
 edits Recorder's database.
 
 Full installation, privacy, security, backup, and audio-provenance documentation
-is available in the private source repository:
+is available in the public source repository:
 https://github.com/resace3/home-assistant-meditation-addon

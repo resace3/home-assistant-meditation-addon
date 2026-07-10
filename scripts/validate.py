@@ -253,15 +253,20 @@ def validate_metadata(checks: Checks) -> None:
             "config arch must be exactly aarch64 and amd64",
         )
         checks.require(config.get("ingress") is True, "Ingress must be enabled")
-        checks.require(config.get("ingress_port") == 8099, "Ingress port must be 8099")
+        checks.require(
+            "ingress_port" not in config,
+            "default Ingress port must be omitted for current App metadata",
+        )
         checks.require(
             config.get("panel_icon") == "mdi:meditation",
             "panel icon must be mdi:meditation",
         )
-        checks.require(
-            config.get("watchdog") == "http://[HOST]:[PORT:8099]/api/v1/health",
-            "watchdog health URL is incorrect",
-        )
+        checks.require("watchdog" not in config, "obsolete watchdog metadata is forbidden")
+        for default_key in ("boot", "startup", "options", "schema"):
+            checks.require(
+                default_key not in config,
+                f"default metadata key {default_key} should be omitted",
+            )
         checks.require(
             config.get("homeassistant_api") is True, "homeassistant_api must be true"
         )
@@ -374,6 +379,10 @@ def validate_build_files(checks: Checks) -> None:
     checks.require(b"\r\n" not in run_bytes, "run.sh must use LF line endings")
     run_text = run_bytes.decode("utf-8")
     checks.require(
+        run_text.startswith("#!/usr/bin/with-contenv bash"),
+        "run.sh must load the s6 container environment",
+    )
+    checks.require(
         "--no-proxy-headers" in run_text,
         "Uvicorn proxy rewriting must remain disabled for raw-peer Ingress checks",
     )
@@ -417,7 +426,7 @@ def validate_docs_and_secrets(checks: Checks) -> None:
         "Space",
         "/data/meditation.db",
         "Recorder",
-        "private",
+        "local-first",
         "Backup",
         "Uninstallation",
         "sensor.meditation_total_minutes_today",

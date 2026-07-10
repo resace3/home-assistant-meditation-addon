@@ -68,7 +68,7 @@ class AppConfig:
             supervisor_url=os.getenv(
                 "SUPERVISOR_API_URL", "http://supervisor/core/api"
             ).rstrip("/"),
-            app_version=os.getenv("MEDITATION_VERSION", "1.0.0"),
-            frontend_version=os.getenv("MEDITATION_FRONTEND_VERSION", "unknown"),
+            app_version=os.getenv("MEDITATION_VERSION") or "1.0.1",
+            frontend_version=os.getenv("MEDITATION_FRONTEND_VERSION") or "1.0.1",
             timezone_name=os.getenv("TZ", "UTC"),
         )

@@ -93,7 +93,7 @@ than assuming a local unit test proves Ingress/Recorder behavior.
 13. Discover actual Home Assistant meditation states; run another short session.
 14. Verify active on/off, phase, last-session attributes, and aggregate changes.
 15. Verify Recorder-visible state history after processing.
-16. Review App logs for unsanitized secrets/errors and confirm GitHub remains private.
+16. Review App logs for unsanitized secrets/errors and confirm the expected GitHub visibility.
 
 Testing on both desktop and a narrow touch viewport is required before calling
 mobile behavior verified.

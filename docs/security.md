@@ -36,7 +36,7 @@ The shipped App fixes that flag to `false`.
 - `/data` uses a restrictive umask;
 - no source maps in the production frontend;
 - server version header disabled;
-- internal health check and Supervisor Watchdog;
+- internal endpoint and native Docker health check;
 - no public image publication workflow.
 
 The launch script briefly starts as the container's default user only to ensure

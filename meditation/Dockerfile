@@ -18,7 +18,7 @@ LABEL \
   io.hass.type="app" \
   io.hass.arch="${BUILD_ARCH}" \
   org.opencontainers.image.title="Home Assistant Meditation App" \
-  org.opencontainers.image.description="Private, local-first guided meditation for Home Assistant" \
+  org.opencontainers.image.description="Local-first guided meditation for Home Assistant" \
   org.opencontainers.image.source="https://github.com/resace3/home-assistant-meditation-addon" \
   org.opencontainers.image.licenses="MIT" \
   org.opencontainers.image.version="${BUILD_VERSION}"

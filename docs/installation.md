@@ -1,25 +1,24 @@
-# Installation and private deployment
+# Installation and deployment
 
 ## Requirements
 
 - Home Assistant OS or Supervised with the Apps panel
 - `aarch64` or `amd64`
 - enough free space to build the local image and retain backups
-- a trusted workstation checkout or a private deploy path
+- a public App-store repository or a trusted workstation checkout
 
-The repository must remain private. Home Assistant App metadata cannot safely
-hold a GitHub personal access token. Do not paste credentials into a repository
-URL, `config.yaml`, browser storage, shell history, or logs.
+The repository is public and can be added directly to the Home Assistant App
+store without credentials. Do not paste credentials into a repository URL,
+`config.yaml`, browser storage, shell history, or logs.
 
 ## Recommended: local App archive
 
-This method transfers only the build context. It keeps GitHub credentials off
-the Home Assistant installation and does not require making the repository
-public.
+This method transfers only the build context and remains useful for offline or
+pinned-commit installations.
 
 ### 1. Create the archive on a trusted workstation
 
-From a verified private checkout at the desired commit:
+From a verified checkout at the desired commit:
 
 ```bash
 git status --short
@@ -69,43 +68,37 @@ In Home Assistant:
 2. Choose **Reload** from the overflow menu.
 3. Find **Meditation** in the Local Apps section.
 4. Open it, choose **Install**, then **Start**.
-5. Enable **Start on boot**, **Watchdog**, and **Show in sidebar** if not already
-   enabled by the App defaults.
+5. Enable **Start on boot** and **Show in sidebar** if not already enabled by
+   the App defaults. Container health is monitored through the native Docker
+   `HEALTHCHECK`; current Home Assistant metadata no longer uses `watchdog`.
 6. Open the sidebar item. Do not expose an external port.
 
 The installed slug is normally `local_meditation`; discover it from the App
 panel or installed CLI rather than assuming it in automation.
 
-## Alternative: private SSH deploy key
+## Alternative: local SSH deployment
 
-An installation owner may use a read-only GitHub deploy key in Advanced SSH &
-Web Terminal. Keep the private key in that terminal App's protected
-configuration, restrict it to this repository, and never copy it into
-`/addons/meditation` or this repository. Clone to a staging directory, verify
-the remote and commit, then archive only the `meditation` subdirectory as above.
-
-Do not use a broad personal access token. Do not print the deploy key or run a
-credential-bearing URL that would remain in shell history.
+An administrator may clone this public repository to a staging directory from
+Advanced SSH & Web Terminal. No GitHub credential is needed. Verify the remote
+and commit before copying only the `meditation` directory.
 
 ## Custom repository URL
 
-When the Home Assistant host already has a separately managed authenticated
-way to read the private repository, the minimal UI path is:
+The minimal UI path is:
 
 1. **Settings → Apps → App store → ⋮ → Repositories**
 2. Add `https://github.com/resace3/home-assistant-meditation-addon`
 3. Reload the App store and install **Meditation**
 
-GitHub normally returns a private repository as unavailable to an unauthenticated
-client. A failure here is an authentication/tooling boundary, not a reason to
-make the repository public or put a token in metadata. Use the local archive.
+If store retrieval fails, reload the store, verify public GitHub reachability,
+and use the local archive fallback. Never add a credential to App metadata.
 
 ## First-start verification
 
 1. Confirm the App log shows the version and Uvicorn on port `8099`, without a
    token or credential.
-2. Confirm Watchdog stays healthy. Open `/api/v1/health` only through the
-   Ingress base path; port `8099` is intentionally not host-mapped.
+2. Confirm the native Docker health check stays healthy. Open `/api/v1/health`
+   only through the Ingress base path; port `8099` is intentionally not host-mapped.
 3. Open Meditate, History, and Settings.
 4. Select **Calm & Relax** and **Gentle Rain**, then start from a click/tap.
 5. Press Space while focus is on the page background; confirm inhale/exhale,
@@ -116,7 +109,8 @@ make the repository public or put a token in metadata. Use the local archive.
    confirm settings and history remain.
 8. Discover `sensor.meditation_*` and `binary_sensor.meditation_session_active`
    in Developer Tools → States. Verify changes during a short session.
-9. Confirm the repository visibility remains **PRIVATE** on GitHub.
+9. Confirm the repository is **PUBLIC** so Home Assistant can install it from
+   the repository URL without GitHub credentials.
 
 Use the complete sequence in [UI reference and acceptance](ui-reference.md).
 
@@ -127,7 +121,7 @@ and bind only to localhost. This is not an installed production configuration:
 
 ```bash
 docker build \
-  --build-arg BUILD_VERSION=1.0.0 \
+  --build-arg BUILD_VERSION=1.0.1 \
   --build-arg BUILD_ARCH=amd64 \
   -t meditation:local meditation
 

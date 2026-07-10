@@ -31,10 +31,10 @@ Sanitize logs and diagnostics before sharing them.
 - Run dependency/security CI before changing a version. Do not use an unpinned
   blanket upgrade as a production fix.
 
-## App starts then Watchdog restarts it
+## App starts but the native health check fails
 
 - Inspect Meditation logs for migration or bind errors.
-- The process must listen on `0.0.0.0:8099`; Watchdog requests
+- The process must listen on `0.0.0.0:8099`; Docker health checks request
   `/api/v1/health` internally.
 - Verify `/data` is writable by the runtime user and not filled/read-only.
 - A failed migration must be fixed or restored, not bypassed by deleting the DB.

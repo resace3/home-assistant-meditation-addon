@@ -91,7 +91,7 @@ browser decodes every WAV locally.
 ## Owner checklist
 
 - Keep Home Assistant, Supervisor, and the Meditation App updated.
-- Keep the repository private and never embed GitHub credentials.
+- Keep behavioral exports private and never embed GitHub credentials.
 - Limit Home Assistant admin accounts and protect the device physically.
 - Review Recorder retention/exclusions and backup encryption.
 - Delete exports after use and avoid attaching them to public bug reports.

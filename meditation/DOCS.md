@@ -37,7 +37,7 @@ Assistant Recorder or backups. Export first if the history may be needed.
 
 ## Full guides
 
-The private source repository contains installation, backup/update, database,
+The public source repository contains installation, backup/update, database,
 Recorder, audio-provenance, privacy, security, and troubleshooting guides:
 https://github.com/resace3/home-assistant-meditation-addon
 

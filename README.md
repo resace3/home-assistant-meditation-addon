@@ -1,6 +1,6 @@
 # Home Assistant Meditation App
 
-A private, local-first Home Assistant App (formerly called an add-on) for
+A privacy-preserving, local-first Home Assistant App (formerly called an add-on) for
 spoken guided meditations, independently mixed relaxing sounds, breathing
 practice, accurate listening-time history, and Home Assistant activity states.
 
@@ -63,9 +63,15 @@ Supported architectures: `aarch64` (including Home Assistant Green) and
 `amd64`. Home Assistant OS or a supervised installation with Apps support is
 required.
 
-This repository is private. Home Assistant's repository field is not a safe
-place for a GitHub token, and private-repository authentication varies by
-installation. The recommended deployment is therefore a **local App**:
+This repository is public, so the recommended deployment is through the Home
+Assistant App store:
+
+1. Open **Settings → Apps → App store → ⋮ → Repositories**.
+2. Add `https://github.com/resace3/home-assistant-meditation-addon`.
+3. Reload the store, install **Meditation**, start it, enable **Show in sidebar**,
+   and open it through Ingress.
+
+For an offline or pinned deployment, install it as a **local App**:
 
 1. From a trusted checkout, package only the `meditation` directory.
 2. Transfer it securely to the Home Assistant host as `/addons/meditation`.
@@ -78,14 +84,8 @@ logs, or an archive. Do not modify Home Assistant `.storage` files. Detailed
 archive, SSH deploy-key, update, and validation procedures are in
 [installation](docs/installation.md).
 
-If authenticated private-repository access has already been configured outside
-Home Assistant metadata, the repository URL is:
-
-`https://github.com/resace3/home-assistant-meditation-addon`
-
-The minimal UI path is **Settings → Apps → App store → ⋮ → Repositories**.
-Directly adding the URL will fail if Home Assistant cannot authenticate; use the
-local App method rather than making the repository public.
+Never place a personal access token in Home Assistant metadata. Public store
+installation and local archive installation require no GitHub credential.
 
 ## Backup, restore, and updating
 
@@ -229,7 +229,7 @@ python -m uvicorn app.main:app --app-dir meditation --host 127.0.0.1 --port 8099
 Build the same context used by Home Assistant:
 
 ```bash
-docker build --build-arg BUILD_VERSION=1.0.0 --build-arg BUILD_ARCH=amd64 \
+docker build --build-arg BUILD_VERSION=1.0.1 --build-arg BUILD_ARCH=amd64 \
   -t meditation:local meditation
 ```
 
